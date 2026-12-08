@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "webapp.postgresName" . }}-data
+  labels:
+    {{- include "webapp.componentLabels" (dict "root" . "component" "postgres") | nindent 4 }}
+spec:
+  accessModes: ["ReadWriteOnce"]
+  {{- if .Values.postgres.storage.createStorageClass }}
+  storageClassName: {{ include "webapp.postgresName" . }}
+  {{- else if .Values.postgres.storage.storageClassName }}
+  storageClassName: {{ .Values.postgres.storage.storageClassName }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.postgres.storage.size }}

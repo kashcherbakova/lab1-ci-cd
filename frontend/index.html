@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Items — CI/CD Lab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Каталог об’єктів</h1>
+    <p class="hint">Односторінковий клієнт для REST API <code>/api/items</code></p>
+
+    <form id="item-form">
+      <input type="hidden" id="item-id">
+      <label>Назва <input id="item-name" required maxlength="100"></label>
+      <label>Опис <input id="item-description" required maxlength="500"></label>
+      <button type="submit" id="submit-btn">Додати</button>
+      <button type="button" id="cancel-btn" hidden>Скасувати</button>
+    </form>
+
+    <p id="status" role="status"></p>
+
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Назва</th><th>Опис</th><th>Дії</th></tr>
+      </thead>
+      <tbody id="items"></tbody>
+    </table>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

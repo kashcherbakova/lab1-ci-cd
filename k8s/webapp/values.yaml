@@ -1,0 +1,69 @@
+# Default parameters of the chart. Environment-specific values live in values.<env>.yaml.
+
+nameOverride: ""
+fullnameOverride: ""
+
+imagePullSecrets: []
+
+api:
+  replicas: 1
+  image:
+    repository: shcherbakovaekaterina77/lab1-fastapi
+    tag: latest
+    pullPolicy: IfNotPresent
+  port: 8000
+  service:
+    type: ClusterIP
+    port: 8000
+  resources:
+    requests: { cpu: 50m, memory: 96Mi }
+    limits: { cpu: 500m, memory: 256Mi }
+
+frontend:
+  replicas: 1
+  image:
+    repository: shcherbakovaekaterina77/lab4-frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+  port: 80
+  service:
+    type: ClusterIP
+    port: 80
+  resources:
+    requests: { cpu: 20m, memory: 32Mi }
+    limits: { cpu: 200m, memory: 128Mi }
+
+migration:
+  enabled: true
+  image:
+    repository: shcherbakovaekaterina77/lab4-migrator
+    tag: latest
+    pullPolicy: IfNotPresent
+  backoffLimit: 4
+
+postgres:
+  image:
+    repository: postgres
+    tag: "16-alpine"
+    pullPolicy: IfNotPresent
+  port: 5432
+  database: itemsdb
+  username: items
+  # Demo value only; override with --set postgres.password=... for real environments.
+  password: items-password
+  storage:
+    size: 1Gi
+    # Existing StorageClass to use; empty = cluster default.
+    storageClassName: ""
+    # Optionally create a dedicated StorageClass for the database volume.
+    createStorageClass: false
+    provisioner: rancher.io/local-path
+    reclaimPolicy: Delete
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 512Mi }
+
+ingress:
+  enabled: true
+  className: nginx
+  host: webapp.lab.test

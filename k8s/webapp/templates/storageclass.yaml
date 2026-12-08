@@ -1,0 +1,11 @@
+{{- if .Values.postgres.storage.createStorageClass }}
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: {{ include "webapp.postgresName" . }}
+  labels:
+    {{- include "webapp.labels" . | nindent 4 }}
+provisioner: {{ .Values.postgres.storage.provisioner }}
+reclaimPolicy: {{ .Values.postgres.storage.reclaimPolicy }}
+volumeBindingMode: WaitForFirstConsumer
+{{- end }}

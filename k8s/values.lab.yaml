@@ -1,0 +1,11 @@
+# Settings of the local "lab" environment (kind cluster).
+postgres:
+  storage:
+    size: 512Mi
+    createStorageClass: true
+
+ingress:
+  enabled: true
+  className: nginx
+  # *.localhost resolves to 127.0.0.1 without editing the hosts file.
+  host: webapp.localhost

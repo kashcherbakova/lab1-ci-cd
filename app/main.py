@@ -1,11 +1,16 @@
-from fastapi import FastAPI, HTTPException, status
-from pydantic import BaseModel
+from fastapi import Depends, FastAPI, HTTPException, status
+from pydantic import BaseModel, ConfigDict
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.db import get_db
+from app.models import ItemEntity
 
 
 app = FastAPI(
-    title="Lab 1 REST API",
-    description="CRUD REST API for laboratory work #1",
-    version="1.0.0"
+    title="Lab REST API",
+    description="CRUD REST API with PostgreSQL storage",
+    version="2.0.0"
 )
 
 
@@ -15,38 +20,36 @@ class ItemCreate(BaseModel):
 
 
 class Item(ItemCreate):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
 
 
-items = [
-    Item(
-        id=1,
-        name="First item",
-        description="First test item"
-    ),
-    Item(
-        id=2,
-        name="Second item",
-        description="Second test item"
-    )
-]
+def find_item(db: Session, item_id: int) -> ItemEntity:
+    item = db.get(ItemEntity, item_id)
+
+    if item is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Item not found"
+        )
+
+    return item
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
 
 
 @app.get("/api/items", response_model=list[Item])
-def get_items():
-    return items
+def get_items(db: Session = Depends(get_db)):
+    return db.scalars(select(ItemEntity).order_by(ItemEntity.id)).all()
 
 
 @app.get("/api/items/{item_id}", response_model=Item)
-def get_item(item_id: int):
-    for item in items:
-        if item.id == item_id:
-            return item
-
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail="Item not found"
-    )
+def get_item(item_id: int, db: Session = Depends(get_db)):
+    return find_item(db, item_id)
 
 
 @app.post(
@@ -54,51 +57,39 @@ def get_item(item_id: int):
     response_model=Item,
     status_code=status.HTTP_201_CREATED
 )
-def create_item(item_data: ItemCreate):
-    new_id = max([item.id for item in items], default=0) + 1
-
-    new_item = Item(
-        id=new_id,
+def create_item(item_data: ItemCreate, db: Session = Depends(get_db)):
+    new_item = ItemEntity(
         name=item_data.name,
         description=item_data.description
     )
 
-    items.append(new_item)
+    db.add(new_item)
+    db.commit()
+    db.refresh(new_item)
 
     return new_item
 
 
 @app.put("/api/items/{item_id}", response_model=Item)
-def update_item(item_id: int, item_data: ItemCreate):
-    for index, item in enumerate(items):
-        if item.id == item_id:
-            updated_item = Item(
-                id=item_id,
-                name=item_data.name,
-                description=item_data.description
-            )
+def update_item(
+    item_id: int,
+    item_data: ItemCreate,
+    db: Session = Depends(get_db)
+):
+    item = find_item(db, item_id)
+    item.name = item_data.name
+    item.description = item_data.description
 
-            items[index] = updated_item
+    db.commit()
+    db.refresh(item)
 
-            return updated_item
-
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail="Item not found"
-    )
+    return item
 
 
 @app.delete(
     "/api/items/{item_id}",
     status_code=status.HTTP_204_NO_CONTENT
 )
-def delete_item(item_id: int):
-    for index, item in enumerate(items):
-        if item.id == item_id:
-            items.pop(index)
-            return
-
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail="Item not found"
-    )
+def delete_item(item_id: int, db: Session = Depends(get_db)):
+    db.delete(find_item(db, item_id))
+    db.commit()

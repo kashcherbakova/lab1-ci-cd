@@ -1,0 +1,14 @@
+Release {{ .Release.Name }} installed into namespace {{ .Release.Namespace }}.
+
+Components:
+  frontend : {{ include "webapp.frontendName" . }}:{{ .Values.frontend.service.port }}
+  api      : {{ include "webapp.apiName" . }}:{{ .Values.api.service.port }}
+  database : {{ include "webapp.postgresName" . }}:{{ .Values.postgres.port }}
+{{- if .Values.ingress.enabled }}
+
+Open http://{{ .Values.ingress.host }}/ (frontend) and http://{{ .Values.ingress.host }}/api/items (API).
+{{- else }}
+
+kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "webapp.frontendName" . }} 8080:{{ .Values.frontend.service.port }}
+Then open http://localhost:8080/
+{{- end }}
