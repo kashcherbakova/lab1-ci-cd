@@ -28,10 +28,14 @@ jobs:
           python-version: '3.13'
 
       - name: Install dependencies
-        run: python -m pip install -r requirements.txt
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install -r backup-controller/requirements.txt
 
       - name: Run unit tests
-        run: python -m pytest tests
+        run: |
+          python -m pytest tests
+          cd backup-controller && python -m pytest
 
   docker-pack-n-push:
     name: Docker Image (${{ matrix.image }})
@@ -48,6 +52,9 @@ jobs:
           - image: lab4-frontend
             context: frontend
             dockerfile: frontend/Dockerfile
+          - image: lab5-backup-controller
+            context: backup-controller
+            dockerfile: backup-controller/Dockerfile
     uses: ./.github/workflows/docker-pack-n-push.yml
     with:
       repository: shcherbakovaekaterina77/${{ matrix.image }}

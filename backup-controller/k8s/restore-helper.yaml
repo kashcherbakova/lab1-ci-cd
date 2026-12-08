@@ -1,0 +1,22 @@
+# Helper Pod with PostgreSQL client: mounts the backups PVC for pg_restore checks.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: backup-inspector
+  namespace: demo
+spec:
+  restartPolicy: Never
+  containers:
+    - name: psql
+      image: postgres:16-alpine
+      command: ["sleep", "3600"]
+      envFrom:
+        - secretRef:
+            name: users-db-connection
+      volumeMounts:
+        - name: backups
+          mountPath: /backups
+  volumes:
+    - name: backups
+      persistentVolumeClaim:
+        claimName: postgres-backups

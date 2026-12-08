@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: databasebackup-controller
+  namespace: demo
+  labels:
+    app: databasebackup-controller
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: databasebackup-controller
+  template:
+    metadata:
+      labels:
+        app: databasebackup-controller
+    spec:
+      serviceAccountName: databasebackup-controller
+      containers:
+        - name: controller
+          image: shcherbakovaekaterina77/lab5-backup-controller:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: WATCH_NAMESPACE
+              value: demo
+            # Client version must match PostgreSQL 16 from lab 4.
+            - name: BACKUP_IMAGE
+              value: postgres:16-alpine
+          resources:
+            requests: { cpu: 20m, memory: 64Mi }
+            limits: { cpu: 200m, memory: 128Mi }
